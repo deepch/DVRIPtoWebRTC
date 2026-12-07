@@ -28,10 +28,16 @@ import (
 //go:embed web
 var webFS embed.FS
 
+// version is set at build time: -ldflags "-X main.version=v1.2.3".
+var version = "dev"
+
+// errExit ends the program without an error (-version, -h).
+var errExit = errors.New("exit")
+
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := run(ctx, os.Args[1:], os.Stderr); err != nil {
+	if err := run(ctx, os.Args[1:], os.Stderr); err != nil && !errors.Is(err, errExit) {
 		log.Fatal(err)
 	}
 }
@@ -112,9 +118,18 @@ func loadConfig(args []string, stderr io.Writer) (*config.Config, error) {
 	udpMin := fl.Uint("udp_min", 0, "lowest WebRTC UDP port, used without a config file")
 	udpMax := fl.Uint("udp_max", 0, "highest WebRTC UDP port, used without a config file")
 	iceServer := fl.String("ice_server", "", "STUN/TURN URL, used without a config file")
+	showVersion := fl.Bool("version", false, "print the version and exit")
 	if err := fl.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return nil, errExit
+		}
 		return nil, err
 	}
+	if *showVersion {
+		fmt.Fprintf(stderr, "dvriptowebrtc %s\n", version)
+		return nil, errExit
+	}
+	log.Printf("dvriptowebrtc %s", version)
 	explicit := false
 	fl.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "config" })
 

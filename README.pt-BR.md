@@ -10,6 +10,12 @@ ao navegador como está, com menos de um segundo de atraso.
 > HLS, MSE, uma API REST e outros protocolos:
 > [RTSPtoWeb](https://github.com/deepch/RTSPtoWeb).
 
+<p align="center">
+  <img src="doc/img/desktop-player.jpg" alt="Player in a desktop browser" width="74%">
+  &nbsp;
+  <img src="doc/img/mobile-player.jpg" alt="Player on a phone" width="22%">
+</p>
+
 - **Imagem na hora.** Câmeras sempre ligadas guardam o último GOP, e um
   espectador novo vê a imagem numa fração de segundo.
 - **H.264** e áudio **G.711 A-law**, sem transcodificar. A sessão com o

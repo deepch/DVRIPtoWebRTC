@@ -10,6 +10,12 @@ al navegador tal cual, con menos de un segundo de latencia.
 > HLS, MSE, una API REST y más protocolos:
 > [RTSPtoWeb](https://github.com/deepch/RTSPtoWeb).
 
+<p align="center">
+  <img src="doc/img/desktop-player.jpg" alt="Player in a desktop browser" width="74%">
+  &nbsp;
+  <img src="doc/img/mobile-player.jpg" alt="Player on a phone" width="22%">
+</p>
+
 - **Arranque inmediato.** Las cámaras siempre conectadas guardan su
   último GOP, y un espectador nuevo tiene imagen en una fracción de segundo.
 - **H.264** y audio **G.711 A-law**, sin transcodificar. La sesión con el
