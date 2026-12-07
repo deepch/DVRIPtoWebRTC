@@ -10,6 +10,12 @@ an den Browser, mit weniger als einer Sekunde Verzögerung.
 > HLS, MSE, eine REST-API und weitere Protokolle:
 > [RTSPtoWeb](https://github.com/deepch/RTSPtoWeb).
 
+<p align="center">
+  <img src="doc/img/desktop-player.jpg" alt="Player in a desktop browser" width="74%">
+  &nbsp;
+  <img src="doc/img/mobile-player.jpg" alt="Player on a phone" width="22%">
+</p>
+
 - **Sofortbild.** Dauerhaft verbundene Kameras behalten ihre letzte GOP,
   ein neuer Zuschauer hat das Bild in einem Bruchteil einer Sekunde.
 - **H.264** und **G.711 A-law**, ohne Transkodierung. Die Sitzung zum

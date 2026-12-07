@@ -10,6 +10,12 @@ ffmpeg も GStreamer もトランスコードも無い。レコーダーの H.26
 > HLS、MSE、REST API と他のプロトコルは
 > [RTSPtoWeb](https://github.com/deepch/RTSPtoWeb)。
 
+<p align="center">
+  <img src="doc/img/desktop-player.jpg" alt="Player in a desktop browser" width="74%">
+  &nbsp;
+  <img src="doc/img/mobile-player.jpg" alt="Player on a phone" width="22%">
+</p>
+
 - **すぐ映る。** 常時接続のカメラは直前の GOP を持っているので、新しい
   視聴者は一瞬で絵を受け取る。
 - **H.264** と **G.711 A-law** をトランスコードせずに通す。レコーダーとの

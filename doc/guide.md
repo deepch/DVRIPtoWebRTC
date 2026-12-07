@@ -229,6 +229,10 @@ this is set.
 
 ## The web UI
 
+<p align="center">
+  <img src="img/desktop-player.jpg" alt="Player with the camera list" width="100%">
+</p>
+
 **Player** (`/stream/player/{name}`, and `/` redirects to the first
 camera). The camera list is on the left (a scrolling row on phones). The
 badge shows `CONNECTING`, `LIVE` or `OFFLINE`; under the picture are the
@@ -240,14 +244,28 @@ the connection, useful when something fails.
 The URL bar plays any DVRIP URL without adding it to the config (press
 `/` to focus it). Such streams are on-demand and forgotten when closed.
 
+<p align="center">
+  <img src="img/desktop-grid.jpg" alt="All cameras on one page" width="100%">
+</p>
+
 **Grid** (`/grid`, the *All cameras* link, shown when there are two or
 more). Every camera at once, two per row on laptops, three on large
 screens. `/grid?streams=front-door,garage` shows only those. Each tile is
 an independent player; *Open* goes to the full player.
 
+<p align="center">
+  <img src="img/mobile-player.jpg" alt="Player on a phone" width="32%">
+  &nbsp;
+  <img src="img/mobile-grid.jpg" alt="Grid on a phone" width="32%">
+</p>
+
 **Phones.** The layout collapses to one column. The player buttons are
 always visible (there is no hover), and the video plays inline, muted, so
 mobile browsers allow autoplay.
+
+<p align="center">
+  <img src="img/desktop-error.jpg" alt="The player showing a camera error" width="100%">
+</p>
 
 **Errors** are shown in the player with the server's message. The player
 retries every 3 seconds; *Retry now* skips the wait.

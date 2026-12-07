@@ -9,6 +9,12 @@
 > HLS、MSE、REST API 和其他协议见
 > [RTSPtoWeb](https://github.com/deepch/RTSPtoWeb)。
 
+<p align="center">
+  <img src="doc/img/desktop-player.jpg" alt="Player in a desktop browser" width="74%">
+  &nbsp;
+  <img src="doc/img/mobile-player.jpg" alt="Player on a phone" width="22%">
+</p>
+
 - **马上出画。** 一直连着的摄像机留着最近一个 GOP，新观众零点几秒就能看到画面。
 - **H.264** 和 **G.711 A-law**，不转码。和录像机的会话是 TCP 上的 DVRIP。
 - **上网只开一个端口。** `webrtc_port` 把媒体放在同一个 UDP 和 TCP 端口上；最严的网络用 TURN。

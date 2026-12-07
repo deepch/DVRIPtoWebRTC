@@ -1,9 +1,12 @@
 package main
 
 import (
+	"bytes"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -36,6 +39,14 @@ func TestLoadConfigFromFlags(t *testing.T) {
 	}
 	if len(cfg.Streams) != 0 {
 		t.Fatalf("streams = %v", cfg.Streams)
+	}
+}
+
+func TestVersionFlag(t *testing.T) {
+	var buf bytes.Buffer
+	_, err := loadConfig([]string{"-version"}, &buf)
+	if !errors.Is(err, errExit) || !strings.Contains(buf.String(), "dvriptowebrtc "+version) {
+		t.Fatalf("version: %q %v", buf.String(), err)
 	}
 }
 

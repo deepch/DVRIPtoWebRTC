@@ -10,6 +10,12 @@ ffmpeg, без GStreamer и без перекодирования: H.264 с ре
 > HLS, MSE, REST API и другие протоколы — в
 > [RTSPtoWeb](https://github.com/deepch/RTSPtoWeb).
 
+<p align="center">
+  <img src="doc/img/desktop-player.jpg" alt="Player in a desktop browser" width="74%">
+  &nbsp;
+  <img src="doc/img/mobile-player.jpg" alt="Player on a phone" width="22%">
+</p>
+
 - **Быстрый старт картинки.** Постоянно подключённая камера хранит
   последнюю GOP, и новый зритель получает кадр за долю секунды.
 - **H.264** и звук **G.711 A-law** без перекодирования. Сессия с
