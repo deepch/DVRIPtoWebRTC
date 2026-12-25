@@ -401,7 +401,7 @@ without one.
 ## Troubleshooting
 
 Open *Connection log* under the player first: it shows which step failed.
-`"debug": true` is accepted and passed to the client; this version of
+`"debug": true` is accepted for compatibility. The current
 vdk `format/dvrip` does not print a protocol trace for it.
 
 | Symptom | Cause | Fix |

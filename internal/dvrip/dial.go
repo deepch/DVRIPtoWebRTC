@@ -7,6 +7,8 @@
 package dvrip
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/url"
@@ -28,14 +30,10 @@ func Dial(cfg relay.Config) (relay.Source, error) {
 	if err := checkURL(cfg.URL); err != nil {
 		return nil, err
 	}
-	// DialTimeout and ReadWriteTimeout are set for a client that reads them.
-	// vdk v0.0.32 uses its own 2s dial and 5s deadlines and ignores both.
-	c, err := vdkdvrip.Dial(vdkdvrip.ClientOptions{
-		URL:              cfg.URL,
-		DisableAudio:     cfg.DisableAudio,
-		Debug:            cfg.Debug,
-		DialTimeout:      3 * time.Second,
-		ReadWriteTimeout: 3 * time.Second,
+	c, err := vdkdvrip.DialContext(context.Background(), cfg.URL, vdkdvrip.Options{
+		DisableAudio: cfg.DisableAudio,
+		DialTimeout:  3 * time.Second,
+		Timeout:      5 * time.Second,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("dvrip %s: %w", redact(cfg.URL), err)
@@ -83,7 +81,7 @@ func redact(raw string) string {
 
 // source is one DVRIP session seen as a relay.Source.
 type source struct {
-	c       *vdkdvrip.Client
+	c       av.DemuxCloser
 	mu      sync.Mutex
 	codecs  []av.CodecData
 	packets chan *av.Packet
@@ -91,40 +89,32 @@ type source struct {
 	done    chan struct{}
 	once    sync.Once
 
-	// last presentation time per track. format/dvrip sets Duration and
-	// leaves Time at 0; webrtcv4 stamps RTP from Time, and equal times
-	// share one video timestamp, so a live picture would never advance.
+	// Guard against duplicate presentation times per track.
 	last map[int8]time.Duration
 }
 
 func (s *source) loop() {
+	defer s.signal(relay.SignalStop)
+	// A single reader owns both Streams and ReadPacket. On a codec change
+	// VDK queues the triggering packet for the next ReadPacket call.
 	for {
-		select {
-		case <-s.done:
+		codecs, err := s.c.Streams()
+		if err != nil {
 			return
-		case sig, ok := <-s.c.Signals:
-			if !ok {
-				s.signal(relay.SignalStop)
+		}
+		s.mu.Lock()
+		s.codecs = slices.Clone(codecs)
+		s.mu.Unlock()
+		s.signal(relay.SignalCodecUpdate)
+		for {
+			pkt, err := s.c.ReadPacket()
+			if errors.Is(err, vdkdvrip.ErrCodecDataChange) {
+				break
+			}
+			if err != nil {
 				return
 			}
-			// The client's constants are not the relay's: its codec-update
-			// value equals relay.SignalStop. Translate before the hub sees it.
-			if sig == vdkdvrip.SignalCodecUpdate {
-				s.snapshotCodecs()
-				s.signal(relay.SignalCodecUpdate)
-				continue
-			}
-			s.signal(relay.SignalStop)
-			return
-		case pkt, ok := <-s.c.OutgoingPacketQueue:
-			if !ok {
-				s.signal(relay.SignalStop)
-				return
-			}
-			if pkt == nil {
-				continue
-			}
-			stamped := s.stamp(pkt)
+			stamped := s.stamp(&pkt)
 			select {
 			case s.packets <- &stamped:
 			case <-s.done:
@@ -132,12 +122,6 @@ func (s *source) loop() {
 			}
 		}
 	}
-}
-
-func (s *source) snapshotCodecs() {
-	s.mu.Lock()
-	s.codecs = slices.Clone(s.c.CodecData)
-	s.mu.Unlock()
 }
 
 func (s *source) signal(sig int) {
@@ -182,7 +166,7 @@ func (s *source) Packets() <-chan *av.Packet { return s.packets }
 func (s *source) Signals() <-chan int        { return s.signals }
 
 // Close ends the session. The reader returns on done, and closing the TCP
-// connection makes the client's monitor exit.
+// connection interrupts pending Streams and ReadPacket calls.
 func (s *source) Close() {
 	s.once.Do(func() {
 		close(s.done)

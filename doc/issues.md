@@ -26,7 +26,7 @@ modify.
 | one shared map for URL streams | concurrent `POST /stream` raced | the hub lock covers registration | `TestStreamByURLConcurrent` under `-race` |
 | WebRTC ports were a range only | Docker and a home router had to publish a range | `webrtc_port` is one UDP port and the same TCP port | `TestEndToEndSinglePort` |
 | CORS was `*` with credentials | browsers ignore credentials with `*` | an empty list is `*` without credentials; a list echoes the origin and allows credentials | `TestCORS` |
-| client signals passed straight through | `format/dvrip`'s codec-update value equals the hub's stop | the adapter translates stop and codec-update | `TestCodecSignalIsNotAStop` |
+| Codec change | VDK returns ErrCodecDataChange | refresh the codec snapshot and resume with the queued frame | `TestCodecChangeAndEOF` |
 | `Packet.Time` stayed 0 | `webrtcv4` would give every video frame one RTP timestamp | the adapter steps `Time` from `Duration` when the client did not advance it | `TestStamp` |
 
 ## Left open: missing in vdk
@@ -39,11 +39,8 @@ rather than grow a second client.
 |---|---|
 | `udp` | `format/dvrip` sends `TransMode: TCP` and has no UDP session. The key is parsed and ignored |
 | `insecure_tls` | the client is plain TCP. There is no TLS to relax |
-| `DialTimeout`, `ReadWriteTimeout` | the fields exist on `ClientOptions` and are set to 3 s here. v0.0.32 dials with a hard-coded 2 s and a 5 s deadline |
-| `debug` | the field is stored and never read, so there is no protocol trace |
-| Codecs | the client emits H.264 and G.711 A-law only. No H.265, no PCMU, no Opus, no AAC |
-| Presentation time | `OutgoingPacketQueue` packets have `Duration` and `Time == 0`. The adapter invents a timeline from `Duration`; a real timestamp would belong in the client |
-| `CodecData` | the client writes the slice from its monitor goroutine with no mutex. Readers synchronize only by seeing the signal first, which does not cover the next update |
+| `debug` | accepted for compatibility, no DVRIP protocol tracing |
+| Codecs | the client supports H.264, H.265 and G.711 A-law |
 
 ## Left open: needs transcoding
 

@@ -102,14 +102,10 @@ is RTSP, so `main` passes `dvrip.Dial` as `relay.Options.Dial`. From the
 hub down, a DVRIP session is the same shape as any other source: codecs,
 a packet channel, stop and codec-update signals.
 
-`format/dvrip` leaves `av.Packet.Time` at zero and sets `Duration`.
-`webrtcv4` builds RTP timestamps from `Time`, and equal video times share
-one timestamp, so the adapter advances `Time` from `Duration` when the
-client did not. A source that already advances `Time` is left as it is.
-
-The client's signal numbers are not the hub's (`SignalCodecUpdate` on the
-client equals `SignalStop` on the hub). The adapter translates them.
-Passing the channel through would drop the session on the first SPS.
+A single reader calls `Streams` and `ReadPacket`. On `ErrCodecDataChange`
+it refreshes the codec snapshot, signals the relay and resumes with the
+queued packet. Other errors stop the session. The adapter preserves
+advancing packet timestamps and uses the duration for duplicate times.
 
 ## Starting playback
 
@@ -290,7 +286,7 @@ the media.
 | TCP connect to the recorder | 2 s | vdk `format/dvrip` (hard-coded) |
 | Read and write deadline on that connection | 5 s | vdk `format/dvrip` (hard-coded) |
 | Keep-alive interval | the recorder's `AliveInterval` | vdk `format/dvrip`, after login |
-| `DialTimeout` and `ReadWriteTimeout` on the client options | set to 3 s, not read | vdk `format/dvrip` v0.0.32 ignores both fields |
+| `DialTimeout` and `Timeout` | 3 s and 5 s | TCP connect and I/O deadlines |
 | reconnect after a failure | 1 s | `relay.Options.RetryDelay` |
 | source silent, reconnect | 20 s | `relay.Options.PacketTimeout` |
 | on-demand stream idle, disconnect | 20 s | `relay.Options.IdleTimeout` |

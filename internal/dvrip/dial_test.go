@@ -1,6 +1,7 @@
 package dvrip
 
 import (
+	"io"
 	"net"
 	"strings"
 	"testing"
@@ -55,17 +56,38 @@ func TestDialConnectionRefusedRedactsPassword(t *testing.T) {
 	}
 }
 
-func TestCodecSignalIsNotAStop(t *testing.T) {
-	// format/dvrip numbers its signals from 0. relay numbers them from 1.
-	// Passing the client's codec update through would stop the session.
-	if vdkdvrip.SignalCodecUpdate == relay.SignalCodecUpdate {
-		t.Fatal("signal values match; the adapter's translation is now redundant")
+type changingClient struct{ reads int }
+
+func (c *changingClient) Streams() ([]av.CodecData, error) {
+	return make([]av.CodecData, c.reads+1), nil
+}
+func (c *changingClient) Close() error { return nil }
+func (c *changingClient) ReadPacket() (av.Packet, error) {
+	c.reads++
+	switch c.reads {
+	case 1:
+		return av.Packet{}, vdkdvrip.ErrCodecDataChange
+	case 2:
+		return av.Packet{IsKeyFrame: true}, nil
 	}
-	if vdkdvrip.SignalCodecUpdate != relay.SignalStop {
-		t.Fatal("vdk signal values changed; re-check map in loop")
+	return av.Packet{}, io.EOF
+}
+func TestCodecChangeAndEOF(t *testing.T) {
+	s := &source{c: &changingClient{}, signals: make(chan int, 4), packets: make(chan *av.Packet, 1), done: make(chan struct{}), last: map[int8]time.Duration{}}
+	defer s.Close()
+	go s.loop()
+	for _, want := range []int{relay.SignalCodecUpdate, relay.SignalCodecUpdate, relay.SignalStop} {
+		select {
+		case got := <-s.signals:
+			if got != want {
+				t.Fatalf("signal %d, want %d", got, want)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("missing signal")
+		}
 	}
-	if vdkdvrip.SignalStreamStop == relay.SignalStop {
-		t.Fatal("stream-stop already equals relay stop; translation assumptions changed")
+	if len(s.Codecs()) != 2 || len(s.packets) != 1 || !(<-s.packets).IsKeyFrame {
+		t.Fatal("missing replacement codecs or queued key frame")
 	}
 }
 
