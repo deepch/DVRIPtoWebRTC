@@ -1,6 +1,14 @@
-**English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Русский](README.ru.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md)
+**English** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
 # DVRIPtoWebRTC
+
+[![Go 1.26.0](https://img.shields.io/badge/Go-1.26.0-007d9c)](go.mod) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+[Guide](doc/guide.md) · [API](doc/api.md) · [Configuration](config.json) · [Compose](doc/compose.yaml) · [Downloads v1.0.0](https://github.com/deepch/DVRIPtoWebRTC/releases/tag/v1.0.0) (`./dvriptowebrtc -version`)
+
+**Media path** · DVRIP → WebRTC · H.264 · G.711 A-law
+
+Watch a recorder channel in the browser or open the grid for several channels.
 
 Watch DVRIP cameras in a browser over WebRTC. One small Go binary, no ffmpeg,
 no GStreamer, no transcoding: H.264 from the recorder goes to the browser as is,
@@ -120,7 +128,7 @@ The session shape is the hub's: subscribe, read the packet channel, write
   },
   "streams": {
     "garage": {
-      "url": "dvrip://user:password@192.168.1.10/Main",
+      "url": "dvrip://127.0.0.1/Main",
       "on_demand": true,
       "disable_audio": false,
       "max_viewers": 0,
@@ -209,3 +217,67 @@ recorder.
 
 MIT. Authors: [deepch](https://github.com/deepch) (streaming),
 [vdalex25](https://github.com/vdalex25) (web).
+
+## Local setup · Go 1.26.0+
+
+Use a test source you control. Keep credentials outside the checkout. Run one server at a time. Replace the example address with your own source before sharing this service.
+
+```sh
+git clone https://github.com/deepch/DVRIPtoWebRTC.git
+cd DVRIPtoWebRTC
+go run . -config config.json
+```
+
+The sample expects a local DVRIP test device on port 34567. The current client accepts `debug` for compatibility. See the [guide](doc/guide.md) for details.
+
+### Local sample · [config.json](config.json)
+
+```json
+{
+  "server": {
+    "http_port": ":8083",
+    "ice_servers": [
+      "stun:stun.l.google.com:19302"
+    ]
+  },
+  "streams": {
+    "camera": {
+      "on_demand": false,
+      "disable_audio": true,
+      "url": "dvrip://127.0.0.1:34567/Main"
+    }
+  }
+}
+```
+
+Open the page below. Check the first keyframe, codec support and firewall rules if the player stays blank.
+
+<http://127.0.0.1:8083/stream/player/camera> · [API](doc/api.md) `GET /stream/codec/camera`
+
+Use H.264 with a short keyframe interval. For WebRTC, check ICE connectivity even when HTTP works.
+
+### Docker Compose · Linux
+
+Build the image locally. The Compose example uses host networking on Linux. Use a private network.
+
+```sh
+docker compose -f doc/compose.yaml up --build
+```
+
+In a container, loopback points to the container. For a source on the host, use a reachable address in a private copy of the configuration.
+
+For bridge networking, set the following fields under server and advertise a reachable host address in ice_candidates. `webrtc_port=8443`.
+
+```sh
+docker build -t dvriptowebrtc:local .
+docker run --rm -p 8083:8083 -p 8443:8443/udp -p 8443:8443/tcp -v "$PWD/config.json:/app/config.json:ro" dvriptowebrtc:local
+```
+
+### Verify the checkout
+
+```sh
+go test -short ./...
+python3 .github/check_docs.py
+```
+
+Related projects · [RTSPtoWeb](https://github.com/deepch/RTSPtoWeb) · [RTSPtoWebRTC](https://github.com/deepch/RTSPtoWebRTC) · [vdk](https://github.com/deepch/vdk) · [MIT](LICENSE)

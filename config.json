@@ -1,13 +1,15 @@
 {
   "server": {
     "http_port": ":8083",
-    "ice_servers": ["stun:stun.l.google.com:19302"]
+    "ice_servers": [
+      "stun:stun.l.google.com:19302"
+    ]
   },
   "streams": {
     "camera": {
       "on_demand": false,
       "disable_audio": true,
-      "url": "dvrip://admin:admin@192.168.1.10/Main"
+      "url": "dvrip://127.0.0.1:34567/Main"
     }
   }
 }
