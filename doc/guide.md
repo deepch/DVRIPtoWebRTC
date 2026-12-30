@@ -110,7 +110,7 @@ HTTP and the player are up. It does not need a camera.
 ## Camera URLs
 
 ```text
-dvrip://user:password@192.168.1.10:34567/Main
+dvrip://127.0.0.1:34567/Main
 ```
 
 | Piece | Default | Meaning |
@@ -123,7 +123,7 @@ dvrip://user:password@192.168.1.10:34567/Main
 ```text
 dvrip://192.168.1.10/Main
 dvrip://192.168.1.10/Extra
-dvrip://user:pass@192.168.1.10:34567/Main
+dvrip://127.0.0.1:34567/Main
 ```
 
 Credentials go into the URL. Percent-encode special characters in the
@@ -151,8 +151,8 @@ The full key reference is in the [README](../README.md#configuration).
 {
   "server": { "http_port": ":8083" },
   "streams": {
-    "front-door": { "url": "dvrip://admin:secret@192.168.1.64/Main" },
-    "garage":     { "url": "dvrip://admin:secret@192.168.1.65/Extra", "on_demand": true }
+    "front-door": { "url": "dvrip://127.0.0.1/Main" },
+    "garage":     { "url": "dvrip://127.0.0.1/Extra", "on_demand": true }
   }
 }
 ```
@@ -209,7 +209,7 @@ cameras and point them at the sub stream:
 {
   "streams": {
     "lobby": {
-      "url": "dvrip://admin:secret@10.0.0.12/Extra",
+      "url": "dvrip://127.0.0.1/Extra",
       "max_viewers": 5
     }
   }
@@ -221,7 +221,7 @@ The sixth browser gets `429` and the player says *Too many viewers*.
 ### Recorders without useful audio
 
 ```json
-{ "streams": { "yard": { "url": "dvrip://admin:secret@10.0.0.12/Main", "disable_audio": true } } }
+{ "streams": { "yard": { "url": "dvrip://127.0.0.1/Main", "disable_audio": true } } }
 ```
 
 The audio track is not set up. The client also skips G.711 packets when
@@ -420,3 +420,7 @@ vdk `format/dvrip` does not print a protocol trace for it.
 
 Still stuck? Open an issue with the *Connection log*, the server log and
 the recorder model; see [issues.md](issues.md) for what is already known.
+
+## Binary version
+
+Download the archive for your platform from [v1.0.0](https://github.com/deepch/DVRIPtoWebRTC/releases/tag/v1.0.0), extract it and run `./dvriptowebrtc -version` in the extracted directory. This guide follows the default branch.

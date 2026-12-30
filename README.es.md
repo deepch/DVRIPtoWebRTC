@@ -1,6 +1,14 @@
-[English](README.md) · [简体中文](README.zh-CN.md) · **Español** · [Русский](README.ru.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
 # DVRIPtoWebRTC
+
+[![Go 1.26.0](https://img.shields.io/badge/Go-1.26.0-007d9c)](go.mod) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+[Guía](doc/guide.md) · [API](doc/api.md) · [Configuración](config.json) · [Compose](doc/compose.yaml) · [Descargas v1.0.0](https://github.com/deepch/DVRIPtoWebRTC/releases/tag/v1.0.0) (`./dvriptowebrtc -version`)
+
+**Flujo multimedia** · DVRIP → WebRTC · H.264 · G.711 A-law
+
+Mira un canal del grabador o abre la cuadrícula para ver varios.
 
 Cámaras DVRIP en el navegador por WebRTC. Un binario pequeño de Go, sin
 ffmpeg, sin GStreamer y sin transcodificar: el H.264 del grabador llega
@@ -121,7 +129,7 @@ canal de paquetes, escritura en `webrtcv4`.
   },
   "streams": {
     "garage": {
-      "url": "dvrip://user:password@192.168.1.10/Main",
+      "url": "dvrip://127.0.0.1/Main",
       "on_demand": true,
       "disable_audio": false,
       "max_viewers": 0,
@@ -208,3 +216,65 @@ por el único `webrtc_port`, en UDP y en TCP. No abren un grabador.
 
 MIT. Autores: [deepch](https://github.com/deepch) (streaming),
 [vdalex25](https://github.com/vdalex25) (web).
+
+## Inicio local · Go 1.26.0+
+
+Usa una fuente de prueba propia. Guarda las credenciales fuera del repositorio. Ejecuta un solo servidor a la vez. Cambia la dirección del ejemplo por tu fuente antes de compartir el servicio.
+
+```sh
+git clone https://github.com/deepch/DVRIPtoWebRTC.git
+cd DVRIPtoWebRTC
+go run . -config config.json
+```
+
+### Configuración · [config.json](config.json)
+
+```json
+{
+  "server": {
+    "http_port": ":8083",
+    "ice_servers": [
+      "stun:stun.l.google.com:19302"
+    ]
+  },
+  "streams": {
+    "camera": {
+      "on_demand": false,
+      "disable_audio": true,
+      "url": "dvrip://127.0.0.1:34567/Main"
+    }
+  }
+}
+```
+
+Abre la página indicada. Si no hay imagen, comprueba el primer fotograma clave, el códec y el cortafuegos.
+
+<http://127.0.0.1:8083/stream/player/camera> · [API](doc/api.md) `GET /stream/codec/camera`
+
+Usa H.264 con fotogramas clave frecuentes. Con WebRTC comprueba ICE aunque HTTP funcione.
+
+### Docker Compose · Linux
+
+Construye la imagen localmente. El ejemplo de Compose usa la red del anfitrión en Linux. Usa una red privada.
+
+```sh
+docker compose -f doc/compose.yaml up --build
+```
+
+La dirección de bucle local dentro del contenedor apunta al propio contenedor. Para una fuente del anfitrión, indica una dirección accesible en una copia privada de la configuración.
+
+En la red bridge, añade estos campos a server e indica una dirección accesible del anfitrión en ice_candidates. `webrtc_port=8443`.
+
+```sh
+docker build -t dvriptowebrtc:local .
+docker run --rm -p 8083:8083 -p 8443:8443/udp -p 8443:8443/tcp -v "$PWD/config.json:/app/config.json:ro" dvriptowebrtc:local
+```
+
+### Desarrollo
+
+```sh
+go test -short ./...
+python3 .github/check_docs.py
+```
+
+Proyectos relacionados · [RTSPtoWeb](https://github.com/deepch/RTSPtoWeb) · [RTSPtoWebRTC](https://github.com/deepch/RTSPtoWebRTC) · [vdk](https://github.com/deepch/vdk) · [MIT](LICENSE)

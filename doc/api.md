@@ -82,7 +82,7 @@ Plays any DVRIP URL without configuring it. Form fields `url` and `sdp64`
 
 ```bash
 curl -X POST http://127.0.0.1:8083/stream \
-     --data-urlencode "url=dvrip://user:pass@192.168.1.10/Main" \
+     --data-urlencode "url=dvrip://127.0.0.1/Main" \
      --data-urlencode "sdp64=$(base64 < offer.sdp)"
 ```
 
